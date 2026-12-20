@@ -1,6 +1,6 @@
 # Rüzgâr Türbininde Gerilim Sabitleme Kontrolü — KOS Ödevi
 
-Selam! Bu depoda ödevin MATLAB kodu ve raporun PDF'i var. Kodu senin bilgisayarında bir kez çalıştırıp sonuçları bana göndermeni rica ediyorum. Toplam **10–15 dakika** sürer. Aşağıdaki adımları sırayla yapman yeterli.
+Bu depoda ödevin MATLAB kodu, raporu ve PDF'leri var. Aşağıdaki adımlar kodu MATLAB'da çalıştırıp sonuçları almayı anlatıyor. Toplam **10–15 dakika** sürer.
 
 > 👉 **Adım adım kontrol föyü:** [KONTROL-FOYU.md](KONTROL-FOYU.md). Bu dosyada her ekranda neye bakacağın, beklenen sayılarla birlikte satır satır yazıyor. Föyü takip etmen en iyisi. Aşağıdaki kısa yol da iş görür.
 
@@ -66,21 +66,22 @@ Kaydırıcılı bir pencere açılır. Kaydırıcıları oynattıkça grafikler 
 
 📸 **Önerilen değerlerdeyken** pencerenin ekran görüntüsünü al. Bu görüntü rapora girecek.
 
-## 4. Bana gönder
+## 4. Sonuçları sakla
 
-- Aldığın 3 ekran görüntüsünü.
-- MATLAB sürümünü. Command Window'a `version` yazınca çıkan satırı gönder.
+- 3 ekran görüntüsü (rapora ve sunuma girecek).
+- MATLAB sürümü: Command Window'a `version` yaz, çıkan satırı not al.
+- `matlab/grafikler/` klasöründeki PNG'ler: rapordaki şekillerle değiştirilebilir.
 
 ## Hata çıkarsa
 
-Panik yok. Kırmızı hata yazısının **ekran görüntüsünü** ve `version` çıktısını gönder, düzeltip tekrar yüklerim.
+Panik yok. Kırmızı hata yazısının **ekran görüntüsünü** al ve `version` çıktısını not et. Hata bunlarla bulunup düzeltilir, düzeltilmiş kod buraya tekrar yüklenir.
 
 Sık karşılaşılan iki durum:
 
 | Görülen | Sebebi | Çözüm |
 |---|---|---|
 | `Undefined function or variable 'kontrol'` | MATLAB yanlış klasörde | 2. adımı tekrar yap, Current Folder'da `kontrol.m` görünmeli |
-| `arayuz` açılmıyor, diğer ikisi çalışıyor | MATLAB sürümü eski (R2018a'dan önce) | Sorun değil, `version` çıktısını gönder |
+| `arayuz` açılmıyor, diğer ikisi çalışıyor | MATLAB sürümü eski (R2018a'dan önce) | `version` çıktısını not al; arayüz eski sürüme uyarlanabilir |
 
 ---
 
@@ -95,5 +96,3 @@ Sık karşılaşılan iki durum:
 | `gerilim-kontrolu-kisim1-4.pdf` | Kısım 1–4'ün sade, adım adım anlatımı (17 sayfa) |
 | `gerilim-kontrolu.html` | Tarayıcıda açılan etkileşimli sürüm, kaydırıcılı. İndirip çift tıkla; MATLAB gerekmez |
 | `literatur.md` | Literatür taraması (makaleler grupça kontrol ediliyor) |
-
-Teşekkürler! 🙏

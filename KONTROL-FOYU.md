@@ -47,7 +47,7 @@ Görünüyorsa doğru yerdesin. Görünmüyorsa yanlış klasördesin; bu adım�
   ```
 - [ ] 📸 **Ekran görüntüsü 1:** Command Window, 21 satır ve son satır görünecek şekilde.
 
-Burada KALDI varsa sonraki adımlara geçmeden bana gönder. Sorunun kaynağı bu ekrandan bulunur.
+Burada KALDI varsa sonraki adımlara geçme: önce bu ekranın görüntüsüyle sorun düzeltilmeli. Sorunun kaynağı bu ekrandan bulunur.
 
 ---
 
@@ -175,7 +175,7 @@ Sonra kaydedilen dosyalara bak:
 
 ---
 
-## 4. Bana gönderilecekler
+## 4. Saklanacaklar
 
 - [ ] 📸 1: `kontrol` sonucu
 - [ ] 📸 2: `analiz` sonucu (6, 7, 9. bölümler)
@@ -184,14 +184,12 @@ Sonra kaydedilen dosyalara bak:
 - [ ] 2.10'da toolbox var mı yok mu
 - [ ] ✘ koyduğun satırlar varsa: hangi satır, ekranda ne yazıyor
 
-Bonus: `matlab/grafikler` klasörünü zipleyip gönderirsen grafikleri doğrudan rapora koyarız.
+Bonus: `matlab/grafikler` klasöründeki PNG'ler doğrudan rapora konabilir.
 
 ## Hata çıkarsa
 
 | Görülen | Ne yapmalı |
 |---|---|
 | `Undefined function or variable 'kontrol'` (veya analiz / arayuz) | Yanlış klasördesin. 0. adımın son kısmını tekrarla. |
-| `arayuz` yazınca kırmızı hata, ama `kontrol` ve `analiz` çalıştı | Muhtemelen MATLAB sürümü eski. Hatanın ekran görüntüsünü ve sürümü gönder. |
-| Herhangi bir kırmızı hata | Hata yazısının tamamını gösteren ekran görüntüsünü gönder. Başka bir şey yapmana gerek yok. |
-
-Teşekkürler! 🙏
+| `arayuz` yazınca kırmızı hata, ama `kontrol` ve `analiz` çalıştı | Muhtemelen MATLAB sürümü eski. Hatanın ekran görüntüsünü al, sürümü not et. |
+| Herhangi bir kırmızı hata | Hata yazısının tamamını gösteren ekran görüntüsünü al. Düzeltme için bu yeterli. |
