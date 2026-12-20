@@ -1,0 +1,8 @@
+﻿# Rüzgâr Türbininde Gerilim Sabitleme Kontrolü
+
+Kontrol Sistemleri dersi grup ödevi (Selçuk Üniversitesi, EEM).
+
+- `gerilim-kontrolu-kisim1-4.pdf` — Kısım 1–4: sistem tanımı, matematiksel model, blok şeması, kontrolcü tasarımı (P, Routh, kök yer, PID)
+- `gerilim-kontrolu.html` — Aynı içerik + kaydırıcılı interaktif simülasyon. İndirip tarayıcıda açın.
+
+Sıradaki: MATLAB kodu ve arayüz, literatür taraması, Word raporu.
