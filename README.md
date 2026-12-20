@@ -9,3 +9,5 @@ Sıradaki: MATLAB kodu ve arayüz, literatür taraması, Word raporu.
 
 - `gerilim-kontrolu-rapor.pdf` — Proje raporu (sunum sürümü, 16 sayfa)
 - `gerilim-kontrolu-rapor.html` — Raporun HTML hâli
+- `rapor/kos-odevi-rapor.docx` — Word raporu (şekiller: `rapor/sekiller/`)
+- `literatur.md` — Literatür taraması (makaleler grupça kontrol ediliyor)

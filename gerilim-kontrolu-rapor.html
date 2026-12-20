@@ -321,7 +321,7 @@ mjx-container[jax="SVG"] path[data-c], mjx-container[jax="SVG"] use[data-c] {
 <tr><td class="c">1</td><td class="c">0,500 pu</td><td class="c">%50</td><td class="c">%5</td><td class="c">2,9 s</td></tr>
 <tr><td class="c">2</td><td class="c">0,667 pu</td><td class="c">%33</td><td class="c">%17</td><td class="c">3,2 s</td></tr>
 <tr><td class="c">5</td><td class="c">0,833 pu</td><td class="c">%17</td><td class="c">%47</td><td class="c">4,9 s</td></tr>
-<tr><td class="c">10</td><td class="c">0,909 pu</td><td class="c">%9</td><td class="c">%83</td><td class="c">18,5 s</td></tr>
+<tr><td class="c">10</td><td class="c">0,909 pu</td><td class="c">%9</td><td class="c">%83</td><td class="c">19,1 s</td></tr>
 </tbody></table>
 <p><mjx-container class="MathJax" jax="SVG"><svg style="vertical-align: -0.345ex;" xmlns="http://www.w3.org/2000/svg" width="3.308ex" height="1.891ex" role="img" focusable="false" viewBox="0 -683 1462.3 835.7" xmlns:xlink="http://www.w3.org/1999/xlink"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="msub"><g data-mml-node="mi"><use data-c="1D43E" xlink:href="#MJX-TEX-I-1D43E"></use></g><g data-mml-node="mi" transform="translate(882,-152.7) scale(0.707)"><use data-c="1D434" xlink:href="#MJX-TEX-I-1D434"></use></g></g></g></g></svg></mjx-container> arttıkça kalıcı hata azalmakta, ancak aşım ve oturma süresi artmaktadır. Hatanın sıfırlanması sonsuz kazanç gerektirdiğinden oransal kontrol tek başına yeterli değildir.</p>
 <h3 id="s52">5.2. Routh-Hurwitz kararlılık analizi</h3>
@@ -404,12 +404,12 @@ mjx-container[jax="SVG"] path[data-c], mjx-container[jax="SVG"] use[data-c] {
 <tr><td>Kalıcı gerilim</td><td class="c">—</td><td class="c no-">0,909 pu (364 V)</td><td class="c ok">1,000 pu (400 V)</td></tr>
 <tr><td>Tepe değeri</td><td class="c">—</td><td class="c no-">1,66 pu (664 V)</td><td class="c ok">1,006 pu (402 V)</td></tr>
 <tr><td>Aşım</td><td class="c">—</td><td class="c no-">%83</td><td class="c ok">≈ %0,6</td></tr>
-<tr><td>Oturma süresi (%2)</td><td class="c">—</td><td class="c no-">18,5 s</td><td class="c ok">1,25 s</td></tr>
+<tr><td>Oturma süresi (%2)</td><td class="c">—</td><td class="c no-">19,1 s</td><td class="c ok">1,25 s</td></tr>
 <tr><td>Rüzgâr +2 m/s, en büyük sapma</td><td class="c no-">%6,0</td><td class="c">%0,9</td><td class="c ok">%0,54</td></tr>
 <tr><td>Rüzgâr sonrası kalıcı durum</td><td class="c no-">1,06 pu</td><td class="c no-">0,915 pu</td><td class="c ok">1,000 pu</td></tr>
 <tr><td>Toparlanma (±%0,5)</td><td class="c no-">—</td><td class="c no-">—</td><td class="c ok">0,39 s</td></tr>
 </tbody></table>
-<p>PID kontrolcü, oransal kontrole göre aşımı %83'ten %0,6'ya, oturma süresini 18,5 s'den 1,25 s'ye indirmiş ve kalıcı hatayı ortadan kaldırmıştır. Rüzgâr bozucusunun etkisi kontrolsüz duruma göre yaklaşık on bir kat azalmıştır.</p>
+<p>PID kontrolcü, oransal kontrole göre aşımı %83'ten %0,6'ya, oturma süresini 19,1 s'den 1,25 s'ye indirmiş ve kalıcı hatayı ortadan kaldırmıştır. Rüzgâr bozucusunun etkisi kontrolsüz duruma göre yaklaşık on bir kat azalmıştır.</p>
 <h3 id="s63">6.3. Tasarım ölçütlerinin değerlendirilmesi</h3>
 <div class="tcap"><b>Tablo 6.2.</b> Nominal parametrelerle PID tasarımının ölçütlere uygunluğu</div>
 <table>
@@ -537,6 +537,7 @@ function roots(c) {
 const DEN = [0.002, 0.067, 0.615, 1.55, 1];
 function kutuplar(mod, KA, Kp, Ki, Kd) {
   if (mod === 'P') { const c = DEN.slice(); c[4] += KA; return roots(c); }
+  if (Ki === 0) { const c = DEN.slice(); c[3] += KA * Kd; c[4] += KA * Kp; return roots(c); } // PD: s=0'da sahte kök olmasın
   const c = [...DEN, 0]; c[3] += KA * Kd; c[4] += KA * Kp; c[5] += KA * Ki; return roots(c);
 }
 // ---------- çizim yardımcıları ----------
@@ -644,7 +645,7 @@ function sabitGrafikler() {
     { pts: sim({ mod: 'PID', T: 6 }), c: '#1f5f99', ad: 'PID', w: 3.2 }
   ], { xmax: 6, xAd: 1, ymax: 1.8, refs: [{ y: 1, ad: 'hedef' }, { y: 1.1, ad: '+%10 sınırı', c: '#e0a800' }] });
   // rüzgâr: her durum kendi oturduğu değerden; t=0 anında artış
-  const yok = sim({ mod: 'yok', dv: 2, tdv: 1, T: 9, start: 1 });
+  const yok = sim({ mod: 'yok', dv: 2, tdv: 1, T: 9, start: 0 });
   const pp = sim({ mod: 'P', KA: 10, dv: 2, tdv: 60, T: 68, start: 59 }).map(p => [p[0], p[1] - 0.9091 + 1]);
   const pid = sim({ mod: 'PID', dv: 2, tdv: 30, T: 38, start: 29 });
   const kayd = a => a.map(p => [p[0] - 1, p[1]]).filter(p => p[0] >= 0);
@@ -681,7 +682,7 @@ function raporGrafikleri() {
     { pts: sim({ mod: 'P', KA: 10, T: 6 }), c: '#b83232', ad: 'oransal (Kᴀ = 10)', w: 2 },
     { pts: sim({ mod: 'PID', T: 6 }), c: '#0f2f57', ad: 'PID', w: 3 }
   ], { W: 640, H: 290, xmax: 6, xAd: 1, ymax: 1.8, refs: [{ y: 1, ad: 'V_ref = 1 pu', c: '#1d7a3e' }, { y: 1.1, ad: '+%10', c: '#b8740a' }] }).replace('V_ref', 'Vref');
-  const yok = sim({ mod: 'yok', dv: 2, tdv: 1, T: 9, start: 1 });
+  const yok = sim({ mod: 'yok', dv: 2, tdv: 1, T: 9, start: 0 });
   const pp = sim({ mod: 'P', KA: 10, dv: 2, tdv: 60, T: 68, start: 59 }).map(p => [p[0], p[1] - 0.9091 + 1]);
   const pid = sim({ mod: 'PID', dv: 2, tdv: 30, T: 38, start: 29 });
   const kayd = a => a.map(p => [p[0] - 1, p[1]]).filter(p => p[0] >= 0);
