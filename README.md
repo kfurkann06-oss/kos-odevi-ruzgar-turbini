@@ -2,6 +2,8 @@
 
 Selam! Bu depoda ödevin MATLAB kodu ve raporun PDF'i var. Kodu senin bilgisayarında bir kez çalıştırıp sonuçları bana göndermeni rica ediyorum. Toplam **10–15 dakika** sürer. Aşağıdaki adımları sırayla yapman yeterli.
 
+> 👉 **Adım adım kontrol föyü:** [KONTROL-FOYU.md](KONTROL-FOYU.md). Bu dosyada her ekranda neye bakacağın, beklenen sayılarla birlikte satır satır yazıyor. Föyü takip etmen en iyisi. Aşağıdaki kısa yol da iş görür.
+
 ---
 
 ## 1. Dosyaları indir
