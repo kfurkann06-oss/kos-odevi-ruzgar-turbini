@@ -6,3 +6,6 @@ Kontrol Sistemleri dersi grup ödevi (Selçuk Üniversitesi, EEM).
 - `gerilim-kontrolu.html` — Aynı içerik + kaydırıcılı interaktif simülasyon. İndirip tarayıcıda açın.
 
 Sıradaki: MATLAB kodu ve arayüz, literatür taraması, Word raporu.
+
+- `gerilim-kontrolu-rapor.pdf` — Proje raporu (sunum sürümü, 16 sayfa)
+- `gerilim-kontrolu-rapor.html` — Raporun HTML hâli
