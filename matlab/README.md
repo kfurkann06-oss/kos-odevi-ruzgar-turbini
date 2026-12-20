@@ -5,7 +5,7 @@
 1. Bu `matlab` klasörünün **tamamını** bilgisayara kopyala (dosyalar birbirini çağırıyor, hepsi aynı klasörde olmalı).
 2. MATLAB'ı aç. Üstteki **Current Folder** kısmından bu klasöre gir.
 3. Komut penceresine yaz:
-   - **Önce `kontrol`** → 21 test çalışır, her satırda GECTI ya da KALDI yazar (birkaç saniye sürer). Hepsi GECTI ise hesaplar doğru demektir. KALDI varsa ekran görüntüsünü gönder.
+   - **Önce `kontrol`** → 21 test çalışır, her satırda GECTI ya da KALDI yazar (birkaç saniye sürer). Hepsi GECTI ise hesaplar doğru demektir. KALDI varsa ekran görüntüsünü al.
    - `analiz` → bütün hesaplar (parametre analizi dahil) komut penceresine yazılır, 5 grafik `grafikler/` klasörüne PNG olarak kaydedilir (toolbox varsa 6.sı da).
    - `arayuz` → kaydırıcılı arayüz açılır. Kaydırıcıyı oynatınca grafikler hemen değişir.
 
@@ -61,7 +61,7 @@ Bir parametre değişir, ötekiler nominalde kalır. Grafik: `6_parametre_analiz
 | K<sub>i</sub> | 0 / **0,25** / 0,6 | kalıcı hata %9,1 / %0,6 / %9,7 | – / 1,25 / 3,81 s | %0,54 (üçünde de) | geri dönmüyor / 0,39 / 0,39 s |
 | Δv | 1 / **2** / 4 m/s | – | – | %0,27 / %0,54 / %1,07 | çıkmıyor / 0,39 / 3,88 s |
 
-Farklı bir sayı çıkarsa veya hata verirse: hata mesajını ve MATLAB sürümünü (`version` komutu) not alıp Claude'a gönder.
+Farklı bir sayı çıkarsa veya hata verirse: hata mesajını ve MATLAB sürümünü (`version` komutu) not al; düzeltme bunlarla yapılır.
 
 ## Arayüzde denenecekler
 
