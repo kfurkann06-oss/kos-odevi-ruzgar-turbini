@@ -203,6 +203,8 @@ figure svg text:not([fill]),.grafik svg text:not([fill]){fill:#cbd5e1}
 #sahne3d{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
 #sahne3d{opacity:0;transition:opacity .9s ease}.hero.uc #sahne3d{opacity:1}.hero .turbin{transition:opacity .9s ease}.hero.uc .turbin{opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s .9s}
 .hero.hafif::before,.hero.hafif .firtina-gosterge{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#gCalis.gecis,#gRuz.gecis,#gKut.gecis{animation:grafikGecis .45s ease}@keyframes grafikGecis{from{opacity:.25}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#gCalis.gecis,#gRuz.gecis,#gKut.gecis{animation:none}}
 .hero-perde,.hero-alt{position:absolute;left:0;right:0;pointer-events:none;z-index:1}
 .hero-perde{top:0;bottom:0;background:#0b1426;opacity:calc(var(--kay,0) * .62)}
 .hero-alt{bottom:0;height:42%;background:linear-gradient(180deg,#0b142600 0%,#0b142659 45%,#0b1426d9 80%,#0b1426 100%)}
@@ -1468,17 +1470,40 @@ const HAZIR = {
   te: { ad: 'Yavaş uyartıcı (τE = 0,8 s)', mod: 'PID', KA: 10, Kp: 1, Ki: 0.25, Kd: 0.28, dv: 2, tE: 0.8, tG: 1 },
 };
 let REF = null; // önerilen PID'in basamak cevabı (karşılaştırma için)
+// ---- akıcı geçiş: kaydırıcı ya da hazır ayar değişince hesap, ekrandaki değerden hedefe doğru kare kare ilerler ----
+let DT = 0.001;                                 // geçiş sırasında 0,005 s (hızlı), son karede 0,001 s (hassas)
+const G = {}, EK = {}; let ekA = 1, ekDevam = false, akis = false, sonZaman = 0, sonMod = null;
+const AZ_HAREKET = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function yumusat(ad, h) {                      // eksen sınırları gibi değerleri de yumuşakça taşır
+  if (!isFinite(h) || EK[ad] === undefined || ekA >= 1 || !isFinite(EK[ad])) { EK[ad] = h; return h; }
+  const d = h - EK[ad]; if (Math.abs(d) <= Math.abs(h) * 0.002 + 1e-6) { EK[ad] = h; return h; }
+  EK[ad] += d * ekA; ekDevam = true; return EK[ad];
+}
+function adimla(zaman) {
+  const dt = Math.min(0.05, sonZaman ? (zaman - sonZaman) / 1000 : 1 / 60); sonZaman = zaman;
+  ekA = AZ_HAREKET ? 1 : 1 - Math.exp(-dt / 0.11);   // ~0,3 saniyede hedefe varır
+  let bitti = true;
+  ['KA', 'Kp', 'Ki', 'Kd', 'dv', 'tE', 'tG'].forEach(k => {
+    const hed = +$(k).value; if (G[k] === undefined || ekA >= 1) { G[k] = hed; return; }
+    const d = hed - G[k], aralik = (+$(k).max - +$(k).min) || 1;
+    if (Math.abs(d) < aralik * 0.0015) G[k] = hed; else { G[k] += d * ekA; bitti = false; }
+  });
+  ekDevam = false; DT = 0.005; ciz();
+  if (!bitti || ekDevam) requestAnimationFrame(adimla);
+  else { DT = 0.001; ekA = 1; ciz(); akis = false; sonZaman = 0; }   // son kare: hassas hesap, kesin sayılar
+}
+function akisBaslat() { if (akis) return; akis = true; requestAnimationFrame(adimla); }
 function uygula(h) {
   document.querySelector(`input[name=mod][value=${h.mod}]`).checked = true;
   ['KA', 'Kp', 'Ki', 'Kd', 'dv', 'tE', 'tG'].forEach(k => $(k).value = h[k]);
   document.querySelectorAll('.hazir button').forEach(b => b.classList.toggle('sec', HAZIR[b.dataset.h] === h));
-  ciz();
+  akisBaslat();
 }
 function kutupCiz(kut, kararli) {
   const W = 420, H = 300, L = 40, R = 12, T = 12, B = 30;
   let xmin = Math.min(-5, ...kut.map(q => q[0] * 1.15)), xmax = Math.max(1.5, -0.14 * xmin, ...kut.map(q => q[0] * 1.3 + 0.5));
   let ym = Math.max(4, ...kut.map(q => Math.abs(q[1]) * 1.2));
-  xmin = Math.max(xmin, -60); ym = Math.min(ym, 40);
+  xmin = yumusat('kx0', Math.max(xmin, -60)); xmax = yumusat('kx1', xmax); ym = yumusat('kym', Math.min(ym, 40));
   const X = x => L + (x - xmin) / (xmax - xmin) * (W - L - R), Y = y => T + (ym - y) / (2 * ym) * (H - T - B);
   const ax = adim(xmax - xmin), ay = adim(2 * ym);
   let s = `<svg viewBox="0 0 ${W} ${H}" style="font-family:Segoe UI,Arial;font-size:12px">`;
@@ -1491,12 +1516,14 @@ function kutupCiz(kut, kararli) {
   return s + '</svg>';
 }
 function ciz() {
-  const g = id => +$(id).value;
+  const h = id => +$(id).value, g = id => (G[id] === undefined ? h(id) : G[id]);
   const mod = document.querySelector('input[name=mod]:checked').value;
+  if (sonMod !== null && sonMod !== mod) document.querySelectorAll('#gCalis, #gRuz, #gKut').forEach(e => { e.classList.remove('gecis'); void e.offsetWidth; e.classList.add('gecis'); });
+  sonMod = mod;
   const KA = g('KA'), Kp = g('Kp'), Ki = g('Ki'), Kd = g('Kd'), dv = g('dv');
   P.tE = g('tE'); P.tG = g('tG');
-  $('vKA').textContent = fmt(KA, 1); ['Kp', 'Ki', 'Kd'].forEach(k => $('v' + k).textContent = fmt(g(k), 2));
-  $('vdv').textContent = fmt(dv, 1) + ' m/s'; $('vtE').textContent = fmt(P.tE, 2) + ' s'; $('vtG').textContent = fmt(P.tG, 2) + ' s';
+  $('vKA').textContent = fmt(h('KA'), 1); ['Kp', 'Ki', 'Kd'].forEach(k => $('v' + k).textContent = fmt(h(k), 2));
+  $('vdv').textContent = fmt(h('dv'), 1) + ' m/s'; $('vtE').textContent = fmt(h('tE'), 2) + ' s'; $('vtG').textContent = fmt(h('tG'), 2) + ' s';
   document.querySelectorAll('.pidonly').forEach(e => e.classList.toggle('kapali', mod === 'P'));
   ['Kp', 'Ki', 'Kd'].forEach(k => $(k).disabled = mod === 'P');
   $('formul').innerHTML = mod === 'P'
@@ -1506,11 +1533,11 @@ function ciz() {
   $('gKut').innerHTML = kutupCiz(kut, kararli);
   $('kutYazi').textContent = kut.slice().sort((a, b) => b[0] - a[0]).map(q => fmt(q[0], 2) + (Math.abs(q[1]) > 1e-3 ? (q[1] > 0 ? ' + j' : ' − j') + fmt(Math.abs(q[1]), 2) : '')).join(' · ');
   // basamak cevabı
-  const T = mod === 'P' ? 40 : 20, cal = sim({ mod, KA, Kp, Ki, Kd, T, dt: 0.001 });
+  const T = mod === 'P' ? 40 : 20, cal = sim({ mod, KA, Kp, Ki, Kd, T, dt: DT });
   let son = NaN, asim = NaN, ts = NaN;
   if (kararli) { const m = olcum(cal, mod === 'P' ? KA / (1 + KA) : 1); son = m.son; asim = Math.max(0, m.asim); ts = m.ts >= T - 0.1 ? Infinity : m.ts; }
   const pk = Math.max(...cal.filter(p => p[0] <= 10).map(p => p[1]));
-  let ymax = kararli ? Math.min(2.6, Math.max(1.2, Math.ceil((pk + 0.15) * 10) / 10)) : 3, ymin = kararli ? 0 : -1;
+  let ymax = yumusat('cMax', kararli ? Math.min(2.6, Math.max(1.2, Math.ceil((pk + 0.15) * 10) / 10)) : 3), ymin = yumusat('cMin', kararli ? 0 : -1);
   const ser = [];
   if ($('karsi').checked && !(mod === 'PID' && KA === 10 && Kp === 1 && Ki === 0.25 && Kd === 0.28 && P.tE === 0.4 && P.tG === 1)) ser.push({ pts: REF, c: '#7b8cab', dash: '6 4', ad: 'önerilen PID', w: 2 });
   ser.push({ pts: cal, c: kararli ? '#7dd3fc' : '#f87171', ad: 'senin ayarın', w: 3 });
@@ -1518,13 +1545,13 @@ function ciz() {
   // rüzgâr testi
   let sapma = NaN, top = null;
   if (kararli) {
-    const t0 = mod === 'P' ? 60 : 40, r = sim({ mod, KA, Kp, Ki, Kd, dv, tdv: t0, T: t0 + 10, start: t0 - 1, dt: 0.001 });
-    const yok = sim({ mod: 'yok', dv, tdv: 1, T: 11, start: 0, dt: 0.001 });
+    const t0 = mod === 'P' ? 60 : 40, r = sim({ mod, KA, Kp, Ki, Kd, dv, tdv: t0, T: t0 + 10, start: t0 - 1, dt: DT });
+    const yok = sim({ mod: 'yok', dv, tdv: 1, T: 11, start: 0, dt: DT });
     const base = r[0][1]; let mx = 0, son = -1; r.forEach(p => { if (p[0] >= 1) { const d = p[1] - base; if (Math.abs(d) > Math.abs(mx)) mx = d; if (Math.abs(d) > 0.005) son = p[0]; } });
     sapma = mx * 100;
     top = son < 0 ? 'bant içinde' : (son > 10.9 ? 'dönmüyor' : fmt(son - 1, 2) + ' s');
     const rr = r.map(p => [p[0], p[1] - base + 1]), hep = [...rr, ...yok].map(p => p[1]);
-    const lo = Math.min(0.995, Math.min(...hep) - 0.003), hi = Math.max(1.03, Math.max(...hep) + 0.005);
+    const lo = yumusat('rLo', Math.min(0.995, Math.min(...hep) - 0.003)), hi = yumusat('rHi', Math.max(1.03, Math.max(...hep) + 0.005));
     $('gRuz').innerHTML = grafik([{ pts: yok, c: '#7b8cab', dash: '7 4', ad: 'kontrolcü yok' }, { pts: rr, c: '#7dd3fc', ad: 'senin ayarın', w: 3 }],
       { W: 560, H: 300, xmax: 10, ymin: lo, ymax: hi, yAd: adim(hi - lo), xlab: 'zaman (s) · rüzgâr t = 1 s\'de artıyor', refs: [{ y: 1.02, ad: '+%2', c: '#fbbf24' }] });
   } else $('gRuz').innerHTML = '<div class="bos">Sistem kararsız: rüzgâr testi yapılamaz.<br>Önce sistemi kararlı yap.</div>';
@@ -1551,7 +1578,7 @@ function ciz() {
 function simBaslat() {
   REF = sim({ mod: 'PID', T: 20, dt: 0.001 });
   document.querySelectorAll('#simulator input').forEach(i => i.addEventListener('input', () => { document.querySelectorAll('.hazir button').forEach(b => b.classList.remove('sec')); istek(); }));
-  let bekle = false; function istek() { if (bekle) return; bekle = true; requestAnimationFrame(() => { bekle = false; ciz(); }); }
+  function istek() { akisBaslat(); }
   document.querySelectorAll('.hazir button').forEach(b => b.onclick = () => uygula(HAZIR[b.dataset.h]));
   uygula(HAZIR.pid);
 }
