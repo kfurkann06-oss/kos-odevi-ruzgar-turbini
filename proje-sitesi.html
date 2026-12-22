@@ -225,6 +225,25 @@ figure svg text:not([fill]),.grafik svg text:not([fill]){fill:#cbd5e1}
   .sonuclar,.akis{grid-template-columns:1fr 1fr}.olcler{grid-template-columns:repeat(3,1fr)}
   .hero h1{font-size:34px}.turbin{max-width:380px}
 }
+@media (max-width:640px){                /* telefon */
+  .kart,.kart.dar{padding:18px 15px}
+  .hero h1{font-size:29px}
+  .akis,.panel2{grid-template-columns:1fr}
+  nav.ust .logo-yazi{display:none}
+  nav.ust .ic{padding:4px 10px 0;gap:2px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+  nav.ust .ic::-webkit-scrollbar{display:none}
+  nav.ust .logo svg{width:34px;height:34px}
+  nav.ust a:not(.logo){padding:14px 9px;font-size:14px}
+  .kart table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .kart figure,.grafik>div{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+  .kart figure>svg{min-width:580px}
+  .grafik svg{min-width:520px}
+  .sim-govde>*,.grafikler>*,.grafik,.iki>*{min-width:0}
+  .kart figure:has(>svg)::before,.grafik>div:has(>svg)::before{content:"Yana kaydır →";display:block;position:sticky;left:0;font-size:12px;color:#7d93b5;margin-bottom:4px}
+  .m{overflow-x:auto}.no{flex-basis:34px;font-size:12.5px}
+  .hazir button,.kontrol button,.btn{min-height:40px}
+  input[type=range]{min-height:30px}
+}
 @media print{
   nav.ust,.hazir,.kontrol,.btn,footer,#simulator,.ara{display:none!important}
   .tab{display:block!important}.kart{box-shadow:none;border:1px solid #ccd;break-inside:avoid-page}
@@ -2173,6 +2192,12 @@ window.addEventListener('load', () => {
     const k = Math.min(1, Math.max(0, -r.top / (r.height * 0.85))); h.style.setProperty('--kay', (k || 0).toFixed(3)); }
   addEventListener('scroll', () => { if (!bekliyor) { bekliyor = true; requestAnimationFrame(guncelle); } }, { passive: true });
   addEventListener('resize', guncelle); addEventListener('hashchange', () => requestAnimationFrame(guncelle)); document.addEventListener('click', () => requestAnimationFrame(guncelle)); guncelle();
+})();
+</script>
+<script>
+(() => {                         // telefonda açık sekmenin adı menü şeridinde hep görünsün
+  function ortala() { const a = document.querySelector('nav.ust a.acik, nav.ust a[aria-current], nav.ust a[data-t="' + (location.hash.slice(1) || 'genel') + '"]:not(.logo)'); if (a && a.scrollIntoView) a.scrollIntoView({ inline: 'center', block: 'nearest' }); }
+  addEventListener('hashchange', () => setTimeout(ortala, 50)); addEventListener('load', () => setTimeout(ortala, 50));
 })();
 </script>
 </body>
