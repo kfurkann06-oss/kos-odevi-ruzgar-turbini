@@ -166,7 +166,7 @@ footer .ic{max-width:1240px;margin:0 auto;padding:22px 20px;display:flex;justify
 @keyframes tb-yagmur{from{background-position:0 0,0 0}to{background-position:96px 352px,64px 220px}}
 .hero::after{content:"";position:absolute;inset:0;background:#cfe3ff;opacity:0;pointer-events:none;animation:tb-flas 7s linear infinite}
 @keyframes tb-flas{0%,61%{opacity:0}62%{opacity:.09}63%{opacity:.02}64%{opacity:.08}67%,100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.turbin *,.hero::after,.hero::before{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.hero::after{animation:none!important}}
 /* ===== lacivert tema ===== */
 html{color-scheme:dark}
 :root{--lac:#f1f6fd;--lac2:#38bdf8;--altin:#facc15;--yesil:#34d399;--kirmizi:#f87171;--turuncu:#fbbf24;--zemin:#0b1426;--cizgi:#24395e;--yazi:#e6edf7;--gri:#9fb0c8;--kart:#12203a;--kart2:#172a4a}
@@ -1587,11 +1587,18 @@ window.addEventListener('load', () => {
   try { renderer = new T.WebGLRenderer({ canvas: tuval, antialias: true, alpha: true, powerPreference: 'high-performance' }); }
   catch (e) { return; }                                   // WebGL yok: SVG çizim kalır
   if (!renderer.getContext()) return;
-  let PR = Math.min(window.devicePixelRatio || 1, 2);
+  {                                                       // ekran kartı yerine işlemciyle çiziliyorsa 3B çok yavaş olur: SVG animasyon kalır
+    const gl = renderer.getContext(), di = gl.getExtension('WEBGL_debug_renderer_info');
+    const ad = di ? String(gl.getParameter(di.UNMASKED_RENDERER_WEBGL)) : '';
+    if (/swiftshader|llvmpipe|software|basic render|microsoft basic/i.test(ad)) { renderer.dispose(); tuval.style.display = 'none'; return; }
+  }
+  // zayıf cihaz (telefon, tablet, az çekirdek/bellek): daha hafif başla
+  const ZAYIF = matchMedia('(pointer: coarse)').matches || innerWidth < 820 || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
+  let PR = Math.min(window.devicePixelRatio || 1, ZAYIF ? 1 : 2);
   renderer.setPixelRatio(PR);
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.2;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !ZAYIF;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
 
   const sahne = new T.Scene();
@@ -1741,7 +1748,7 @@ window.addEventListener('load', () => {
   }
   // ---------- zemin: engebeli çimen + ıslak birikintiler (ilk kareden sonra eklenir) ----------
   async function agirZemin() {
-    const g = new T.PlaneGeometry(300, 220, 420, 308).rotateX(-Math.PI / 2); g.translate(0, 0, -70);
+    const g = new T.PlaneGeometry(300, 220, ZAYIF ? 210 : 420, ZAYIF ? 154 : 308).rotateX(-Math.PI / 2); g.translate(0, 0, -70);
     const R = ['#1f3a2c', '#2d4a2a', '#1b1f26'].flatMap(h => { const c = new T.Color(h); return [c.r, c.g, c.b]; });   // çimen, çimen 2, çamur
     const r = await hesapla('zemin', { pos: g.attributes.position.array, idx: g.index.array, renkler: R });
     g.setAttribute('position', new T.BufferAttribute(r.pos, 3)); g.setAttribute('color', new T.BufferAttribute(r.renk, 3)); g.setAttribute('normal', new T.BufferAttribute(r.nor, 3));
@@ -1777,7 +1784,7 @@ window.addEventListener('load', () => {
       sh.vertexShader = 'uniform float uT; uniform float uR;\n' + sh.vertexShader.replace('#include <begin_vertex>',
         '#include <begin_vertex>\n float kk = pow(position.y / 0.75, 2.0); vec3 ip = vec3(instanceMatrix[3]);\n float dal = sin(uT * (2.0 + uR) + ip.x * 0.45 + ip.z * 0.3);\n transformed.x += kk * (0.32 * uR + 0.14 * uR * dal); transformed.y -= kk * 0.14 * uR;');
     };
-    const S = 9000, im = new T.InstancedMesh(sap, mat, S), m4 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), sc = new T.Vector3();
+    const S = ZAYIF ? 3000 : 9000, im = new T.InstancedMesh(sap, mat, S), m4 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), sc = new T.Vector3();
     let n = 0;
     for (let k = 0; k < S * 3 && n < S; k++) {
       const x = -48 + Math.random() * 96, z = -34 + Math.random() * 62, h = yukseklik(x, z);
@@ -1801,7 +1808,7 @@ window.addEventListener('load', () => {
     uniform sampler2D uGur;
     float f3(vec3 p){ vec2 q = vec2(p.x + p.z * 0.37, p.y + p.z * 0.21); return texture2D(uGur, q * 0.045).r * 0.65 + texture2D(uGur, q * 0.21 + 0.31).g * 0.35; }`;
   async function dagSirasi(z, gen, derin, hmax, tohum, kaya, kar, kayma, sisMiktar) {
-    const g = new T.PlaneGeometry(gen, derin, 760, 76).rotateX(-Math.PI / 2);
+    const g = new T.PlaneGeometry(gen, derin, ZAYIF ? 380 : 760, ZAYIF ? 38 : 76).rotateX(-Math.PI / 2);
     const r = await hesapla('dag', { pos: g.attributes.position.array, idx: g.index.array, derin, hmax, tohum, kayma });
     g.setAttribute('position', new T.BufferAttribute(r.pos, 3)); g.setAttribute('normal', new T.BufferAttribute(r.nor, 3)); g.setAttribute('kar', new T.BufferAttribute(r.kar, 1));
     const U = { uKaya: { value: new T.Color(kaya) }, uKar: { value: new T.Color(kar) }, uSis: { value: new T.Color('#3a4e80') }, uSisM: { value: sisMiktar }, uH: { value: hmax }, uGur: { value: gDoku } };
@@ -2049,20 +2056,30 @@ window.addEventListener('load', () => {
   new ResizeObserver(boyut).observe(hero); boyut();
 
   // ---------- döngü ----------
+  const isler = [];
   const saat = new T.Clock(); let t = 0, gorunur = true, calisiyor = false;
   const azHareket = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const tmp = new T.Color('#9db8e8');
   const gosterge = document.createElement('div'); let gostergeZ = 0;
   gosterge.className = 'firtina-gosterge'; gosterge.setAttribute('aria-hidden', 'true'); hero.appendChild(gosterge);
-  let olcN = 0, kalite = 0; const olc = [];
-  function kaliteAyarla(gercekDt) {                 // açılıştaki ağır kareleri atla; sonra 45 karenin ORTANCA süresi 45 ms'yi aşarsa çözünürlüğü kademeli düşür
-    if (kalite > 2) return;
-    if (++olcN < 25 || gercekDt > 0.5) return;      // derleme anı ve sekme değişimi sayılmaz
-    olc.push(gercekDt); if (olc.length < 45) return;
-    olc.sort((x, y) => x - y); const ortanca = olc[22]; olc.length = 0;
-    if (ortanca > 0.045) { kalite++; hero.classList.add('hafif');   // yavaş makinede bulanıklık efekti de kapanır
-      PR = [1, 0.75, 0.55][kalite - 1]; renderer.setPixelRatio(PR); sMat.uniforms.uPR.value = PR; boyut(); renderer.shadowMap.enabled = kalite < 2; }
-    else kalite = 3;
+  let kalite = ZAYIF ? 1 : 0, vazgecildi = false, olcBas = 0; const olc = [];
+  if (ZAYIF) hero.classList.add('hafif');
+  function vazgec() {                               // cihaz 3B sahneyi kaldıramıyor: SVG animasyona dön, sayfa donmasın
+    vazgecildi = true; hero.classList.remove('uc'); hero.classList.add('vazgecildi'); tuval.style.display = 'none'; gosterge.remove();
+    setTimeout(() => { try { renderer.dispose(); renderer.forceContextLoss(); } catch (e) {} }, 50);
+  }
+  function kaliteAyarla(gercekDt) {                 // her 1,2 saniyede kare sürelerinin ortancasına bak: yavaşsa kaliteyi düşür
+    if (kalite > 3 || vazgecildi) return;
+    if (gercekDt > 1) { olc.length = 0; olcBas = 0; return; }   // sekme değişimi / uzun bekleme sayılmaz
+    if (t < 1.5 || isler.length) return;            // açılış ve parça ekleme anları sayılmaz
+    if (!olcBas) olcBas = t;
+    olc.push(gercekDt); if (t - olcBas < 1.2 || olc.length < 5) return;
+    olc.sort((x, y) => x - y); const ortanca = olc[olc.length >> 1]; olc.length = 0; olcBas = 0;
+    if (ortanca > 0.045) {
+      if (kalite >= 3) { if (ortanca > 0.11) vazgec(); else kalite = 4; return; }
+      kalite++; hero.classList.add('hafif');        // yavaş makinede bulanıklık efekti de kapanır
+      PR = [1, 0.75, 0.55][kalite - 1]; renderer.setPixelRatio(PR); sMat.uniforms.uPR.value = PR; boyut(); renderer.shadowMap.enabled = kalite < 2;
+    } else kalite = 4;
   }
   tuval.addEventListener('webglcontextlost', e => { e.preventDefault(); hero.classList.remove('uc'); tuval.style.display = 'none'; gosterge.remove(); });
   let hazir = false;
@@ -2111,7 +2128,7 @@ window.addEventListener('load', () => {
     });
     if (gostergeZ < t) { gostergeZ = t + 0.3; gosterge.textContent = 'Rüzgâr ' + Math.round(5 + 9 * ruzgar) + ' m/s · Yağış ' + (yagis < 0.7 ? 'hafif' : yagis < 1.1 ? 'orta' : 'şiddetli'); }
     // şimşek
-    if (t > sonraki) { simsekYap(); simsekT = t; sonraki = t + 4.5 + Math.random() * 6.5; }
+    if (t > sonraki && !azHareket) { simsekYap(); simsekT = t; sonraki = t + 4.5 + Math.random() * 6.5; }
     const p = parlama(t - simsekT), bolt = simsekVar ? p : 0;
     if (simsek) {
       simsek.visible = bolt > 0.12;
@@ -2130,12 +2147,12 @@ window.addEventListener('load', () => {
     sahne.fog.color.copy(SIS).lerp(tmp, p * 0.08);
     hero.style.setProperty('--flas', (p * 0.1).toFixed(3));
     // kamera: farenin hafif etkisi
-    kx += (fx * 5 - kx) * 0.04; ky += (fy * -2.5 - ky) * 0.04;
+    if (!azHareket) { kx += (fx * 5 - kx) * 0.04; ky += (fy * -2.5 - ky) * 0.04; }
     kamera.position.set(kx, kamera.userData.y + ky, kamera.userData.z);
     kamera.lookAt(hedef.x + kx * 0.3, hedef.y, hedef.z);
     renderer.render(sahne, kamera);
     if (!hazir) { hazir = true; hero.classList.add('uc'); }     // ilk kare hazır: SVG çizimden 3B sahneye yumuşak geçiş
-    if (gorunur && !document.hidden && !azHareket) requestAnimationFrame(kare); else calisiyor = false;
+    if (gorunur && !document.hidden && !vazgecildi) requestAnimationFrame(kare); else calisiyor = false;
   }
   let derlendi = false;
   function basla() { if (calisiyor || !derlendi) return; calisiyor = true; saat.getDelta(); requestAnimationFrame(kare); }
@@ -2144,9 +2161,9 @@ window.addEventListener('load', () => {
   // gölgelendiriciler arka planda derlenir (sayfa donmaz); bitince ilk kare çizilir
   (renderer.compileAsync ? renderer.compileAsync(sahne, kamera) : Promise.resolve()).catch(() => {}).then(() => { derlendi = true; basla(); });
   // ağır parçalar: ilk kare ekrana geldikten sonra, her biri ayrı bir adımda (sayfa donmasın)
-  const isler = [agirDoku, agirZemin, ...DAGLAR.slice().reverse().map(d => () => dagSirasi(...d)), agirCimen];
+  isler.push(agirDoku, agirZemin, ...DAGLAR.slice().reverse().map(d => () => dagSirasi(...d)), agirCimen);
   const bekle = ms => new Promise(r => setTimeout(r, ms));
-  requestAnimationFrame(() => requestAnimationFrame(async () => { for (const f of isler) { try { await f(); } catch (e) { console.warn(e); } await bekle(30); } }));
+  requestAnimationFrame(() => requestAnimationFrame(async () => { while (isler.length && !vazgecildi) { const f = isler[0]; try { await f(); } catch (e) { console.warn(e); } isler.shift(); await bekle(30); } }));
 })();
 </script>
 <script>
