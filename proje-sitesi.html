@@ -1652,7 +1652,7 @@ window.addEventListener('load', () => {
   sahne.fog = new T.FogExp2(SIS, 0.0085);
   const beliren = [];                                    // sonradan eklenen parçalar 0,9 sn'de yumuşakça belirir
   function belir(m) { const mats = [].concat(m.material); mats.forEach(x => { x.userData.op = x.opacity; x.userData.tr = x.transparent; x.transparent = true; x.opacity = 0; }); beliren.push({ mats, t: 0 }); }
-  const kamera = new T.PerspectiveCamera(34, 2, 0.1, 700);
+  const kamera = new T.PerspectiveCamera(34, 2, 0.1, 1200);
   const hedef = new T.Vector3(0, 10.5, 0);
 
   // ---------- ortam yansıması: gece gökyüzünden üretilen çevre haritası ----------
@@ -1786,10 +1786,11 @@ window.addEventListener('load', () => {
       try { isci.postMessage(Object.assign({}, d, { tip, no })); } catch (e) { iscisiz(); }
     });
   }
+  function enCok(soz, ms) { return Promise.race([soz, new Promise(ok => setTimeout(ok, ms))]); }   // derleme bitti haberi hiç gelmezse bekleyip kalma
   async function derle(...ms) {                    // yeni parçaların gölgelendiricisi arka planda derlenir, sonra sahneye eklenir
     if (!renderer.compileAsync) return;
     const g = new T.Group(); ms.forEach(m => g.add(m));
-    try { await renderer.compileAsync(g, kamera, sahne); } catch (e) {}
+    try { await enCok(renderer.compileAsync(g, kamera, sahne), 2000); } catch (e) {}
     ms.forEach(m => g.remove(m));
   }
   // ---------- zemin: engebeli çimen + ıslak birikintiler (ilk kareden sonra eklenir) ----------
@@ -2205,7 +2206,7 @@ window.addEventListener('load', () => {
   new IntersectionObserver(e => { gorunur = e[0].isIntersecting; if (gorunur) basla(); }).observe(hero);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && gorunur) basla(); });
   // gölgelendiriciler arka planda derlenir (sayfa donmaz); bitince ilk kare çizilir
-  (renderer.compileAsync ? renderer.compileAsync(sahne, kamera) : Promise.resolve()).catch(() => {}).then(() => { derlendi = true; basla(); });
+  (renderer.compileAsync ? enCok(renderer.compileAsync(sahne, kamera), 2000) : Promise.resolve()).catch(() => {}).then(() => { derlendi = true; basla(); });
   // ağır parçalar: ilk kare ekrana geldikten sonra, her biri ayrı bir adımda (sayfa donmasın)
   isler.push(agirDoku, agirZemin, ...DAGLAR.slice().reverse().map(d => () => dagSirasi(...d)), agirCimen);
   const bekle = ms => new Promise(r => setTimeout(r, ms));
